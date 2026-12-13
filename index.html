@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sales Store: DBMS Project Lab</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--b:#1d4ed8;--t:#0f766e;--a:#b45309;--v:#6d28d9;--r:#be123c;--g:#15803d;--ink:#0f172a;--mu:#475569;--bg:#f1f5f9;--ln:#cbd5e1}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+nav{position:sticky;top:0;z-index:9;background:var(--ink);display:flex;gap:4px;overflow-x:auto;padding:8px 12px}
+nav a{color:#e2e8f0;text-decoration:none;font-size:14px;padding:6px 12px;border-radius:16px;white-space:nowrap}nav a:hover{background:#334155}
+.hero{background:var(--ink);color:#fff;padding:36px 20px 28px}
+.hero h1{margin:0 0 8px;font-size:clamp(30px,6vw,52px);line-height:1.1}.hero p{margin:6px 0;color:#cbd5e1;max-width:760px}
+.bar{display:flex;height:8px;margin-top:22px;border-radius:4px;overflow:hidden}.bar i{flex:1}
+#live{margin-top:16px;background:#1e293b;border-radius:12px;padding:12px 14px;font-size:14px;color:#e2e8f0}
+main{max-width:1000px;margin:0 auto;padding:0 14px 40px}
+section{background:#fff;border:1px solid var(--ln);border-radius:20px;padding:20px;margin-top:18px}
+h2{margin:0 0 4px;font-size:26px}h2 span{display:inline-block;background:var(--b);color:#fff;border-radius:12px;font-size:13px;padding:2px 10px;vertical-align:middle;margin-right:8px}
+.sub{color:var(--mu);margin:0 0 14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.c{border:1px solid var(--ln);border-radius:14px;padding:14px;background:#f8fafc}.c h3{margin:0 0 6px;font-size:17px}.c p,.c li{font-size:14px;margin:4px 0}.c ul{padding-left:18px;margin:4px 0}
+.btn{background:var(--b);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer;margin:2px 4px 2px 0;text-decoration:none;display:inline-block;font-size:14px}
+.btn.o{background:#fff;color:var(--b);border:1px solid var(--b)}.btn.s{background:var(--t)}
+select,textarea,input{font:inherit;padding:9px;border:1px solid var(--ln);border-radius:10px;max-width:100%}
+textarea{width:100%;min-height:96px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.tw{overflow-x:auto;margin:8px 0}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--ln);white-space:nowrap}th{background:#f1f5f9}
+svg{width:100%;height:auto;background:#f8fafc;border:1px solid var(--ln);border-radius:14px}
+.st{border:1px solid var(--ln);border-radius:12px;padding:10px;margin:8px 0}.st.er{border-color:var(--r);background:#fff1f2}
+code{display:block;background:#0f172a;color:#e2e8f0;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:12px;overflow-x:auto;white-space:pre}
+.bad{color:var(--r);font-size:13px}.ok{color:var(--g)}.mu{color:var(--mu);font-size:13px}
+.pb{display:inline-block;font-size:11px;background:#dbeafe;color:#1e3a8a;border-radius:8px;padding:1px 7px;margin-right:4px}
+.chart{position:relative;height:300px}
+footer{text-align:center;color:var(--mu);font-size:13px;padding:10px 14px 30px}
+</style>
+</head>
+<body>
+<nav><a href="#home">Home</a><a href="#problem">Problem</a><a href="#er">ER diagram</a><a href="#norm">Normalization</a><a href="#sql">SQL</a><a href="#tx">Transactions</a><a href="#dash">Dashboards</a><a href="#sec">Security</a><a href="#use">Applications</a><a href="#rub">Rubric</a></nav>
+<div class="hero" id="home">
+<p style="color:#93c5fd;letter-spacing:3px;font-size:13px;margin:0">COMP 351 · DATABASE MANAGEMENT SYSTEMS · CASPAM WEBSITE COMPETITION</p>
+<h1>Sales Store: DBMS Project Lab</h1>
+<p>A multi-store inventory, sales and analytics platform on PostgreSQL. Every panel below talks to the live database: explore the schema, run SQL, test normalization and transactions, and see the dashboards.</p>
+<p>Tayyab Ali · BSM5-25-02 · CASPAM, BZU · Instructor: Dr. Imran Javaid</p>
+<a class="btn" href="https://sales-store-frontend.vercel.app/">Open the full application</a><a class="btn o" href="https://tayyabnazir.netlify.app/">My portfolio</a>
+<div id="live">Connecting to PostgreSQL...</div><button class="btn s" style="margin-top:8px" onclick="status()">Check the live connection again</button>
+<div class="bar"><i style="background:#1d4ed8"></i><i style="background:#0f766e"></i><i style="background:#f59e0b"></i><i style="background:#6d28d9"></i><i style="background:#be123c"></i><i style="background:#15803d"></i></div>
+</div>
+<main>
+
+<section id="problem"><h2><span>1</span>The problem and the requirements</h2><p class="sub">A shop records every sale but cannot see what sells, who buys, what is lost or when stock ends.</p>
+<div class="g">
+<div class="c"><h3>Customer</h3><p>Retail stores and super stores. Inside each store: 8 roles (platform admin, store admin, manager, inventory, logistics, marketing, finance, senior management).</p></div>
+<div class="c"><h3>Functional requirements</h3><ul><li>Role-based dashboards (16)</li><li>Multi-item checkout, barcodes, tax, receipts</li><li>Automatic stock control and purchase orders</li><li>CSV import, many stores, audit trail</li></ul></div>
+<div class="c"><h3>Non-functional requirements</h3><ul><li>Security: hashing, tokens, roles</li><li>Integrity: constraints, triggers, transactions</li><li>Usability: works on a phone</li><li>Availability: cloud, HTTPS</li></ul></div>
+<div class="c"><h3>Business rules</h3><ul><li>Revenue = delivered orders only</li><li>Stock can never be negative</li><li>Status: pending to delivered or cancelled; delivered to returned</li><li>One role per user, one store per user</li></ul></div>
+</div></section>
+
+<section id="er"><h2><span>2</span>Interactive ER diagram (read live from PostgreSQL)</h2><p class="sub">Tap a table to see its columns, keys and relationships. Arrows point from the many side to the one side.</p>
+<svg id="ersvg" viewBox="0 0 1000 470"></svg><div id="erinfo" class="c" style="margin-top:10px">Loading the schema...</div><p id="erx" class="mu"></p></section>
+
+<section id="norm"><h2><span>3</span>Normalization simulator</h2><p class="sub">Start from a flat file like my original data and normalize it step by step. Then test any functional dependency on the data.</p>
+<div id="ns"></div><div id="nb"></div>
+<h3 style="margin:16px 0 4px">Functional dependency tester</h3>
+<select id="fa"></select> determines <select id="fb"></select> <button class="btn" onclick="fd()">Test</button><p id="fdr" class="mu">Try product determines category, then product determines price.</p></section>
+
+<section id="sql"><h2><span>4</span>SQL playground (live, read-only)</h2><p class="sub">Tables: categories, products(product_id, product_name, category_id, unit_price), customers(customer_id, age, gender), sales, orders, inventory. Joins, subqueries, aggregation and views all work.</p>
+<select id="ex" onchange="$('#q').value=EX[this.value][1]"></select> <button class="btn" onclick="runQ()">Run query</button>
+<textarea id="q"></textarea><div id="qr"></div></section>
+
+<section id="tx"><h2><span>5</span>Transaction lab (real BEGIN, COMMIT, ROLLBACK)</h2><p class="sub">Move stock between two shelves. Each button runs a real transaction on PostgreSQL and shows every step.</p>
+<button class="btn" onclick="tx('commit')">COMMIT: keep both changes</button><button class="btn o" onclick="tx('rollback')">ROLLBACK: cancel</button><button class="btn s" onclick="tx('constraint')">CHECK constraint failure</button><div id="txr"></div></section>
+
+<section id="dash"><h2><span>6</span>Interactive dashboards (live aggregates)</h2><p class="sub">Choose a chart. The monthly trend can also be filtered by category.</p>
+<select id="dk" onchange="dash()"><option value="revenue_by_category">Revenue by category</option><option value="monthly_sales">Monthly sales trend</option><option value="top_products">Top products by units</option><option value="payment_modes">Payment modes</option><option value="peak_hours">Orders by hour of day</option><option value="cancel_rate">Cancel and return rate (%)</option></select>
+<select id="dc" onchange="dash()"><option value="">All categories</option></select>
+<div class="chart"><canvas id="cv"></canvas></div><div id="dt"></div></section>
+
+<section id="sec"><h2><span>7</span>Security and reliability</h2><p class="sub">Press a button to attack the live system and watch the defence.</p><div id="pr"></div><div id="pro"></div>
+<div class="g" style="margin-top:12px"><div class="c"><h3>Protection</h3><ul><li>bcrypt password hashes</li><li>Login tokens (8 hours)</li><li>5 wrong passwords lock the account</li><li>Role check on every request</li><li>Parameterised SQL</li></ul></div>
+<div class="c"><h3>Reliability</h3><ul><li>Transactions with row locks</li><li>Triggers keep stock correct</li><li>CHECK, UNIQUE and composite foreign keys</li><li>Audit log of every important action</li></ul></div></div></section>
+
+<section id="use"><h2><span>8</span>Practical applications and innovation</h2>
+<div class="g"><div class="c"><h3>Where it is used</h3><ul><li>Mini-marts and super stores</li><li>Stationery, book and electronics shops</li><li>Pharmacies (with batch and expiry added)</li><li>Distributors and school stores</li></ul></div>
+<div class="c"><h3>What is original</h3><ul><li>Barcode checkout with the phone camera</li><li>Many stores kept apart by composite keys</li><li>AI data assistant that never writes SQL</li><li>Forecast with a 95 percent range</li><li>CSV import that is all or nothing</li></ul></div>
+<div class="c"><h3>Testing and documentation</h3><ul><li>14 manual feature tests, all passed</li><li>SQL integrity checks (no negative stock, totals correct)</li><li>Project report, viva guide, slides and poster</li><li>Built from a phone with an AI assistant, then verified</li></ul></div></div></section>
+
+<section id="rub"><h2><span>9</span>Rubric map</h2><p class="sub">Where each marking criterion is shown on this site.</p>
+<div class="tw"><table><tr><th>Criterion</th><th>Marks</th><th>Where</th></tr>
+<tr><td>Course knowledge</td><td>10</td><td>Sections 2 to 7</td></tr><tr><td>Problem and requirements</td><td>5</td><td>Section 1</td></tr>
+<tr><td>Database modelling</td><td>10</td><td>Section 2 (interactive ER)</td></tr><tr><td>Relational design and normalization</td><td>10</td><td>Sections 2 and 3</td></tr>
+<tr><td>Database implementation</td><td>10</td><td>Live status above and Section 2</td></tr><tr><td>SQL implementation</td><td>10</td><td>Section 4</td></tr>
+<tr><td>Transactions, security, reliability</td><td>10</td><td>Sections 5 and 7</td></tr><tr><td>Visualizations and dashboards</td><td>10</td><td>Section 6 and the full application</td></tr>
+<tr><td>Website design and UX</td><td>5</td><td>This site (works on a phone)</td></tr><tr><td>Practical and industrial applications</td><td>5</td><td>Section 8</td></tr>
+<tr><td>Testing and documentation</td><td>5</td><td>Section 8</td></tr><tr><td>Originality and innovation</td><td>5</td><td>Section 8</td></tr>
+<tr><td>Presentation and viva</td><td>5</td><td>Live demo of every panel</td></tr></table></div></section>
+</main>
+<footer>Sales Store · Tayyab Ali · BSM5-25-02 · CASPAM, BZU · PostgreSQL on Neon · Node.js and Express on Vercel</footer>
+
+<script>
+const API='https://sales-store-backend.vercel.app',$=s=>document.querySelector(s);
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),N=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:2});
+async function J(p,o){const r=await fetch(API+p,o),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Error '+r.status);return d}
+const POST=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const T=(cols,rows)=>'<div class="tw"><table><tr>'+cols.map(c=>'<th>'+E(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+E(r[c])+'</td>').join('')+'</tr>').join('')+'</table></div>';
+async function status(){const el=$('#live');el.textContent='Connecting to PostgreSQL...';try{const d=await J('/api/public/status');el.innerHTML='<b class="ok" style="color:#4ade80">Connected.</b> '+E(d.version.split(' on ')[0])+' · '+d.tables+' tables · '+N(d.orders)+' order lines · '+N(d.customers)+' customers · '+d.stores+' stores · server time '+new Date(d.server_time).toLocaleTimeString()}catch(e){el.textContent='Could not connect: '+e.message}}
+
+/* ER diagram */
+const GC={stores:'#be123c',audit_log:'#be123c',users:'#6d28d9',roles:'#6d28d9',role_dashboards:'#6d28d9',categories:'#0f766e',products:'#0f766e',customers:'#1d4ed8',sales:'#1d4ed8',orders:'#1d4ed8'};
+const ORD=['stores','users','roles','role_dashboards','audit_log','categories','products','customers','sales','orders','inventory','stock_movements','suppliers','purchase_orders','purchase_order_items'];
+let SCH,SEL='',POS={},NAMES=[];
+async function loadER(){
+  try{SCH=await J('/api/public/schema')}catch(e){$('#erinfo').textContent='Could not load the schema: '+e.message;return}
+  const all=[...new Set(SCH.cols.map(c=>c.t))];
+  NAMES=ORD.filter(n=>all.includes(n)).concat(all.filter(n=>!ORD.includes(n)));
+  NAMES.forEach((n,i)=>POS[n]={x:20+(i%5)*195,y:20+Math.floor(i/5)*150});
+  drawER();selT('');
+  $('#erx').innerHTML='<b>Triggers:</b> '+SCH.triggers.map(t=>E(t.name)+' on '+E(t.t)).join(', ')+'<br><b>Stored functions:</b> '+SCH.functions.map(f=>E(f.name)).join(', ')+'<br><b>Views:</b> '+SCH.views.length+' reporting views';
+}
+function fks(){const s=new Set(),o=[];SCH.cons.filter(c=>c.k==='f').forEach(c=>{const k=c.t+'>'+c.ref;if(c.t!==c.ref&&!s.has(k)){s.add(k);o.push([c.t,c.ref])}});return o}
+function drawER(){
+  const col=n=>GC[n]||'#b45309';
+  let h='<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>';
+  fks().forEach(([a,b])=>{const p=POS[a],q=POS[b];if(!p||!q)return;const on=SEL&&(a===SEL||b===SEL);h+=`<line x1="${p.x+85}" y1="${p.y+35}" x2="${q.x+85}" y2="${q.y+35}" stroke="${on?'#1d4ed8':'#94a3b8'}" stroke-width="${on?3:1}" opacity="${SEL?(on?1:.12):.45}" marker-end="url(#ar)"/>`});
+  NAMES.forEach(n=>{const p=POS[n],k=SCH.cols.filter(c=>c.t===n).length,on=n===SEL;h+=`<g onclick="selT('${n}')" style="cursor:pointer"><rect x="${p.x}" y="${p.y}" width="170" height="70" rx="12" fill="${on?col(n):'#fff'}" stroke="${col(n)}" stroke-width="3"/><text x="${p.x+85}" y="${p.y+32}" text-anchor="middle" font-size="${n.length>15?12:15}" font-weight="700" fill="${on?'#fff':'#0f172a'}">${n}</text><text x="${p.x+85}" y="${p.y+52}" text-anchor="middle" font-size="12" fill="${on?'#fff':'#475569'}">${k} columns</text></g>`});
+  $('#ersvg').innerHTML=h;
+}
+function selT(n){
+  SEL=(n&&SEL===n)?'':n;drawER();const el=$('#erinfo');
+  if(!SEL){el.innerHTML='Tap a table to see its columns, keys and relationships.';return}
+  const pk=[],fk=[],rules=[],rel=new Set();
+  SCH.cons.filter(c=>c.t===SEL).forEach(c=>{const m=c.def.match(/\(([^)]+)\)/),cs=m?m[1].split(',').map(x=>x.trim()):[];if(c.k==='p')pk.push(...cs);if(c.k==='f'){fk.push(...cs);rel.add('Many <b>'+E(SEL)+'</b> belong to one <b>'+E(c.ref)+'</b> (N:1)')}else if(c.k!=='p')rules.push(c.def)});
+  SCH.cons.filter(c=>c.k==='f'&&c.ref===SEL&&c.t!==SEL).forEach(c=>rel.add('One <b>'+E(SEL)+'</b> has many <b>'+E(c.t)+'</b> (1:N)'));
+  const rows=SCH.cols.filter(c=>c.t===SEL).map(c=>({column:c.c,type:c.type,keys:[pk.includes(c.c)?'PK':'',fk.includes(c.c)?'FK':'',c.nn?'NOT NULL':''].filter(Boolean).join(' ')}));
+  el.innerHTML='<h3>'+E(SEL)+'</h3>'+T(['column','type','keys'],rows)+'<p><b>Relationships</b></p><ul>'+[...rel].map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(rules.length?'<p><b>Rules</b></p><ul>'+rules.map(x=>'<li><code style="display:inline;padding:2px 6px">'+E(x)+'</code></li>').join('')+'</ul>':'');
+}
+
+/* Normalization simulator */
+const FC=['txn','customer_id','customer_name','age','product','category','qty','price','status'];
+const FR=[['T1','C1','Ali Khan',34,'Sofa','Furniture',2,9000,'delivered'],['T2','C1','Ali Khan',34,'Wardrobe','Furniture',1,12000,'pending'],['T3','C2','Sara Ahmed',28,'Sofa','Furniture',1,4500,'delivered'],['T4','C3','Bilal Hussain',41,'Novel','Books',3,900,'delivered'],['T5','C2','Sara Ahmed',28,'Novel','Books',2,600,'cancelled'],['T6','C4','Hira Aslam',25,'Wardrobe','Furniture',1,12500,'returned'],['T7','C1','Ali Khan',34,'Novel','Books',1,300,'delivered'],['T8','C3','Bilal Hussain',41,'Sofa','Furniture',1,4600,'delivered']].map(r=>Object.fromEntries(FC.map((c,i)=>[c,r[i]])));
+const uniq=(rows,cols)=>{const m={};rows.forEach(r=>{m[cols.map(c=>r[c]).join('|')]=Object.fromEntries(cols.map(c=>[c,r[c]]))});return Object.values(m)};
+const NS=[['0NF: the flat file','Every row repeats the customer name and age, and the product category. This causes three anomalies. <b>Update:</b> changing Ali Khan\'s age means editing 3 rows. <b>Insert:</b> a new product cannot be stored until someone buys it. <b>Delete:</b> deleting T4 also erases Bilal Hussain.',()=>T(FC,FR)],
+['1NF','Every cell holds a single value, there are no repeating groups, and every row has a key (txn). This table already satisfies 1NF.',()=>T(FC,FR)],
+['2NF','No column may depend on only part of the key. The key is the single column txn, so 2NF holds automatically. (With a composite key we would have to check.)',()=>T(FC,FR)],
+['3NF','No non-key column may depend on another non-key column. Found: customer_id determines customer_name and age; product determines category. So the table is split into three, and each fact is stored once.',()=>'<b>customers</b>'+T(['customer_id','customer_name','age'],uniq(FR,['customer_id','customer_name','age']))+'<b>products</b>'+T(['product','category'],uniq(FR,['product','category']))+'<b>orders</b>'+T(['txn','customer_id','product','qty','price','status'],FR)]];
+function nstep(i){$('#ns').innerHTML=NS.map((s,k)=>`<button class="btn ${k===i?'':'o'}" onclick="nstep(${k})">${E(s[0])}</button>`).join('');$('#nb').innerHTML='<p>'+NS[i][1]+'</p>'+NS[i][2]()}
+function fd(){const a=$('#fa').value,b=$('#fb').value,m={};let bad=null;for(const r of FR){const k=r[a];if(k in m&&m[k].v!==r[b]){bad=[m[k].t,r.txn];break}m[k]={v:r[b],t:r.txn}}$('#fdr').innerHTML=bad?`<b class="bad">${E(a)} → ${E(b)} does NOT hold</b> in this data: rows ${bad[0]} and ${bad[1]} have the same ${E(a)} but a different ${E(b)}.`:`<b class="ok">${E(a)} → ${E(b)} holds</b> in this data: every ${E(a)} always has the same ${E(b)}.`}
+
+/* SQL playground */
+const EX=[['Read a table','SELECT product_name, unit_price FROM products ORDER BY unit_price DESC LIMIT 5'],
+['JOIN','SELECT p.product_name, c.category_name FROM products p JOIN categories c ON c.category_id = p.category_id LIMIT 10'],
+['Aggregation','SELECT status, count(*) AS orders, sum(total_price) AS value FROM orders GROUP BY status ORDER BY orders DESC'],
+['Subquery','SELECT product_name FROM products WHERE product_id IN (SELECT product_id FROM orders GROUP BY product_id HAVING sum(quantity) > 100)'],
+['CTE: monthly revenue',"WITH monthly AS (SELECT date_trunc('month', purchase_date)::date AS month, sum(total_price) AS revenue FROM orders WHERE status = 'delivered' GROUP BY 1) SELECT month, revenue FROM monthly ORDER BY month"],
+['Window function: rank categories','SELECT category_name, revenue, rank() OVER (ORDER BY revenue DESC) AS rank FROM (SELECT c.category_name, sum(o.total_price) AS revenue FROM orders o JOIN products p USING (product_id) JOIN categories c USING (category_id) WHERE o.status = \'delivered\' GROUP BY 1) t'],
+['Low stock (join + filter)','SELECT p.product_name, i.stock_qty, i.reorder_level FROM inventory i JOIN products p USING (product_id) WHERE i.stock_qty <= i.reorder_level ORDER BY i.stock_qty'],
+['Try to delete (must be refused)','DELETE FROM orders']];
+async function runQ(){const el=$('#qr');el.textContent='Running on PostgreSQL...';try{const d=await J('/api/public/query',POST({sql:$('#q').value}));el.innerHTML='<p class="mu">'+d.rows.length+' rows</p>'+T(d.columns,d.rows)}catch(e){el.innerHTML='<p class="bad"><b>Refused or failed:</b> '+E(e.message)+'</p>'}}
+
+/* Transaction lab */
+async function tx(sc){const el=$('#txr');el.textContent='Running a real transaction on PostgreSQL...';try{const d=await J('/api/public/tx-demo',POST({scenario:sc}));el.innerHTML=d.steps.map((s,i)=>`<div class="st${s.error?' er':''}"><b>${i+1}. ${E(s.label)}</b><code>${E(s.sql)}</code>${s.error?'<div class="bad">PostgreSQL refused it: '+E(s.error)+'</div>':(s.rows.length?T(['name','qty'],s.rows):'')}</div>`).join('')}catch(e){el.textContent=e.message}}
+
+/* Dashboards */
+let CH;const PAL=['#1d4ed8','#0f766e','#f59e0b','#6d28d9','#be123c','#15803d','#0891b2','#db2777'];
+async function dash(){const k=$('#dk').value,c=k==='monthly_sales'?$('#dc').value:'';try{const rows=await J('/api/public/dashboard?kind='+k+(c?'&category='+encodeURIComponent(c):'')),type=k==='monthly_sales'?'line':k==='payment_modes'?'doughnut':'bar';if(CH)CH.destroy();CH=new Chart($('#cv'),{type,data:{labels:rows.map(r=>r.label),datasets:[{label:$('#dk').selectedOptions[0].text,data:rows.map(r=>Number(r.value)),backgroundColor:type==='line'?'#1d4ed8':PAL,borderColor:'#1d4ed8',tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type==='doughnut'}}}});$('#dt').innerHTML=T(['label','value'],rows)}catch(e){$('#dt').innerHTML='<p class="bad">'+E(e.message)+'</p>'}}
+async function cats(){try{(await J('/api/public/dashboard?kind=revenue_by_category')).forEach(r=>$('#dc').insertAdjacentHTML('beforeend','<option>'+E(r.label)+'</option>'))}catch(e){}}
+
+/* Security probes */
+const PR=[['Call a protected API without logging in',async()=>{const r=await fetch(API+'/api/users');return r.status+' '+JSON.stringify(await r.json())}],
+['Call it with a fake login token',async()=>{const r=await fetch(API+'/api/me',{headers:{Authorization:'Bearer fake.token.value'}});return r.status+' '+JSON.stringify(await r.json())}],
+['Try to delete data in the playground',()=>bad('DELETE FROM orders')],
+['Try SQL injection: SELECT 1; DROP TABLE orders',()=>bad('SELECT 1; DROP TABLE orders')],
+['Try to read the users table (passwords)',()=>bad('SELECT * FROM users')]];
+async function bad(sql){try{await J('/api/public/query',POST({sql}))}catch(e){return 'Refused: '+e.message}return 'Not refused (problem!)'}
+async function probe(i){const el=$('#pro');el.innerHTML='<p class="mu">Attacking: '+E(PR[i][0])+'...</p>';try{el.innerHTML='<div class="st"><b>'+E(PR[i][0])+'</b><code>'+E(await PR[i][1]())+'</code><span class="ok">The system defended itself.</span></div>'}catch(e){el.innerHTML='<p class="bad">'+E(e.message)+'</p>'}}
+
+$('#ex').innerHTML=EX.map((x,i)=>`<option value="${i}">${E(x[0])}</option>`).join('');$('#q').value=EX[0][1];
+$('#fa').innerHTML=$('#fb').innerHTML=FC.map(c=>`<option>${c}</option>`).join('');$('#fa').value='product';$('#fb').value='category';
+$('#pr').innerHTML=PR.map((p,i)=>`<button class="btn o" onclick="probe(${i})">${E(p[0])}</button>`).join('');
+nstep(0);status();loadER();cats();dash();
+</script>
+</body>
+</html>
