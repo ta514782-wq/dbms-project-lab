@@ -14,7 +14,7 @@ nav a{color:#e2e8f0;text-decoration:none;font-size:14px;padding:6px 12px;border-
 .hero h1{margin:0 0 8px;font-size:clamp(30px,6vw,52px);line-height:1.1}.hero p{margin:6px 0;color:#cbd5e1;max-width:760px}
 .bar{display:flex;height:8px;margin-top:22px;border-radius:4px;overflow:hidden}.bar i{flex:1}
 #live{margin-top:16px;background:#1e293b;border-radius:12px;padding:12px 14px;font-size:14px;color:#e2e8f0}
-main{max-width:1000px;margin:0 auto;padding:0 14px 40px}
+main{max-width:1000px;margin:0 auto;padding:0 14px 40px;counter-reset:s}h2 span::before{counter-increment:s;content:counter(s)}
 section{background:#fff;border:1px solid var(--ln);border-radius:20px;padding:20px;margin-top:18px}
 h2{margin:0 0 4px;font-size:26px}h2 span{display:inline-block;background:var(--b);color:#fff;border-radius:12px;font-size:13px;padding:2px 10px;vertical-align:middle;margin-right:8px}
 .sub{color:var(--mu);margin:0 0 14px}
@@ -31,11 +31,12 @@ code{display:block;background:#0f172a;color:#e2e8f0;border-radius:8px;padding:6p
 .bad{color:var(--r);font-size:13px}.ok{color:var(--g)}.mu{color:var(--mu);font-size:13px}
 .pb{display:inline-block;font-size:11px;background:#dbeafe;color:#1e3a8a;border-radius:8px;padding:1px 7px;margin-right:4px}
 .chart{position:relative;height:300px}
+details{border:1px solid var(--ln);border-radius:12px;padding:10px 14px;margin:8px 0;background:#f8fafc}summary{cursor:pointer;font-weight:600}.pl{border-top:6px solid var(--b)}.pl h3{font-size:19px}.hp{position:absolute;left:-9999px}form input,form textarea{display:block;width:100%;margin:6px 0}
 footer{text-align:center;color:var(--mu);font-size:13px;padding:10px 14px 30px}
 </style>
 </head>
 <body>
-<nav><a href="#home">Home</a><a href="#problem">Problem</a><a href="#er">ER diagram</a><a href="#norm">Normalization</a><a href="#sql">SQL</a><a href="#tx">Transactions</a><a href="#dash">Dashboards</a><a href="#sec">Security</a><a href="#use">Applications</a><a href="#rub">Rubric</a></nav>
+<nav><a href="#home">Home</a><a href="#problem">Problem</a><a href="#er">ER diagram</a><a href="#norm">Normalization</a><a href="#sql">SQL</a><a href="#crud">CRUD</a><a href="#tx">Transactions</a><a href="#perf">Performance</a><a href="#dash">Dashboards</a><a href="#sim">Shop simulator</a><a href="#sec">Security</a><a href="#product">Product</a><a href="#valid">Validation</a><a href="#use">Applications</a><a href="#rub">Rubric</a></nav>
 <div class="hero" id="home">
 <p style="color:#93c5fd;letter-spacing:3px;font-size:13px;margin:0">COMP 351 · DATABASE MANAGEMENT SYSTEMS · CASPAM WEBSITE COMPETITION</p>
 <h1>Sales Store: DBMS Project Lab</h1>
@@ -47,7 +48,7 @@ footer{text-align:center;color:var(--mu);font-size:13px;padding:10px 14px 30px}
 </div>
 <main>
 
-<section id="problem"><h2><span>1</span>The problem and the requirements</h2><p class="sub">A shop records every sale but cannot see what sells, who buys, what is lost or when stock ends.</p>
+  <section id="problem"><h2><span></span>The problem and the requirements</h2><p class="sub">A shop records every sale but cannot see what sells, who buys, what is lost or when stock ends.</p>
 <div class="g">
 <div class="c"><h3>Customer</h3><p>Retail stores and super stores. Inside each store: 8 roles (platform admin, store admin, manager, inventory, logistics, marketing, finance, senior management).</p></div>
 <div class="c"><h3>Functional requirements</h3><ul><li>Role-based dashboards (16)</li><li>Multi-item checkout, barcodes, tax, receipts</li><li>Automatic stock control and purchase orders</li><li>CSV import, many stores, audit trail</li></ul></div>
@@ -55,49 +56,88 @@ footer{text-align:center;color:var(--mu);font-size:13px;padding:10px 14px 30px}
 <div class="c"><h3>Business rules</h3><ul><li>Revenue = delivered orders only</li><li>Stock can never be negative</li><li>Status: pending to delivered or cancelled; delivered to returned</li><li>One role per user, one store per user</li></ul></div>
 </div></section>
 
-<section id="er"><h2><span>2</span>Interactive ER diagram (read live from PostgreSQL)</h2><p class="sub">Tap a table to see its columns, keys and relationships. Arrows point from the many side to the one side.</p>
+<section id="er"><h2><span></span>Interactive ER diagram (read live from PostgreSQL)</h2><p class="sub">Tap a table to see its columns, keys and relationships. Arrows point from the many side to the one side.</p>
 <svg id="ersvg" viewBox="0 0 1000 470"></svg><div id="erinfo" class="c" style="margin-top:10px">Loading the schema...</div><p id="erx" class="mu"></p></section>
 
-<section id="norm"><h2><span>3</span>Normalization simulator</h2><p class="sub">Start from a flat file like my original data and normalize it step by step. Then test any functional dependency on the data.</p>
+<section id="norm"><h2><span></span>Normalization simulator</h2><p class="sub">Start from a flat file like my original data and normalize it step by step. Then test any functional dependency on the data.</p>
 <div id="ns"></div><div id="nb"></div>
 <h3 style="margin:16px 0 4px">Functional dependency tester</h3>
 <select id="fa"></select> determines <select id="fb"></select> <button class="btn" onclick="fd()">Test</button><p id="fdr" class="mu">Try product determines category, then product determines price.</p></section>
 
-<section id="sql"><h2><span>4</span>SQL playground (live, read-only)</h2><p class="sub">Tables: categories, products(product_id, product_name, category_id, unit_price), customers(customer_id, age, gender), sales, orders, inventory. Joins, subqueries, aggregation and views all work.</p>
+<section id="sql"><h2><span></span>SQL playground (live, read-only)</h2><p class="sub">Tables: categories, products(product_id, product_name, category_id, unit_price), customers(customer_id, age, gender), sales, orders, inventory. Joins, subqueries, aggregation and views all work.</p>
 <select id="ex" onchange="$('#q').value=EX[this.value][1]"></select> <button class="btn" onclick="runQ()">Run query</button>
 <textarea id="q"></textarea><div id="qr"></div></section>
 
-<section id="tx"><h2><span>5</span>Transaction lab (real BEGIN, COMMIT, ROLLBACK)</h2><p class="sub">Move stock between two shelves. Each button runs a real transaction on PostgreSQL and shows every step.</p>
+<section id="crud"><h2><span></span>CRUD sandbox: create, read, update, delete</h2><p class="sub">A private scratch table in PostgreSQL, only for you. The constraints are live: try a negative price.</p>
+<input id="cn" placeholder="Item name" maxlength="60"> <input id="cp" type="number" step="0.01" placeholder="Price" style="width:110px"> <input id="cq" type="number" placeholder="Qty" style="width:90px"> <button class="btn" onclick="cr('create')">Create</button>
+<code id="csql">The SQL that ran appears here</code><p id="cerr" class="bad"></p><div id="ctab"></div></section>
+
+<section id="tx"><h2><span></span>Transaction lab (real BEGIN, COMMIT, ROLLBACK)</h2><p class="sub">Move stock between two shelves. Each button runs a real transaction on PostgreSQL and shows every step.</p>
 <button class="btn" onclick="tx('commit')">COMMIT: keep both changes</button><button class="btn o" onclick="tx('rollback')">ROLLBACK: cancel</button><button class="btn s" onclick="tx('constraint')">CHECK constraint failure</button><div id="txr"></div></section>
 
-<section id="dash"><h2><span>6</span>Interactive dashboards (live aggregates)</h2><p class="sub">Choose a chart. The monthly trend can also be filtered by category.</p>
+<section id="perf"><h2><span></span>Performance lab: what an index does</h2><p class="sub">The same 200,000 rows are stored twice, and only one copy has an index. PostgreSQL runs the same question on both and explains how.</p>
+<code>SELECT count(*), sum(amount) FROM orders_copy WHERE customer_no = 123;
+CREATE INDEX idx_customer_no ON orders_copy (customer_no);  -- second copy only</code>
+<button class="btn" onclick="perf()">Run EXPLAIN ANALYZE on both</button><div id="perfr"></div></section>
+
+<section id="dash"><h2><span></span>Interactive dashboards (live aggregates)</h2><p class="sub">Choose a chart. The monthly trend can also be filtered by category.</p>
 <select id="dk" onchange="dash()"><option value="revenue_by_category">Revenue by category</option><option value="monthly_sales">Monthly sales trend</option><option value="top_products">Top products by units</option><option value="payment_modes">Payment modes</option><option value="peak_hours">Orders by hour of day</option><option value="cancel_rate">Cancel and return rate (%)</option></select>
 <select id="dc" onchange="dash()"><option value="">All categories</option></select>
 <div class="chart"><canvas id="cv"></canvas></div><div id="dt"></div></section>
 
-<section id="sec"><h2><span>7</span>Security and reliability</h2><p class="sub">Press a button to attack the live system and watch the defence.</p><div id="pr"></div><div id="pro"></div>
+<section id="sim"><h2><span></span>A day in the shop: live simulator</h2><p class="sub">Every sale is a real INSERT. A trigger reduces stock, and a CHECK constraint refuses a sale when stock is short. Serve customers until items sell out.</p>
+<button class="btn" onclick="sim('run',15)">Serve 15 customers</button><button class="btn o" onclick="sim('reset')">Start a new day</button>
+<div class="g" id="simk" style="margin-top:10px"></div><div class="chart" style="height:240px"><canvas id="simcv"></canvas></div><div id="simt"></div></section>
+
+<section id="sec"><h2><span></span>Security and reliability</h2><p class="sub">Press a button to attack the live system and watch the defence.</p><div id="pr"></div><div id="pro"></div>
 <div class="g" style="margin-top:12px"><div class="c"><h3>Protection</h3><ul><li>bcrypt password hashes</li><li>Login tokens (8 hours)</li><li>5 wrong passwords lock the account</li><li>Role check on every request</li><li>Parameterised SQL</li></ul></div>
 <div class="c"><h3>Reliability</h3><ul><li>Transactions with row locks</li><li>Triggers keep stock correct</li><li>CHECK, UNIQUE and composite foreign keys</li><li>Audit log of every important action</li></ul></div></div></section>
 
-<section id="use"><h2><span>8</span>Practical applications and innovation</h2>
+<section id="product"><h2><span></span>The product</h2><p class="sub">What a shop owner gets.</p>
+<div class="g">
+<div class="c"><h3>Sell faster</h3><p>Barcode checkout with a phone camera or scanner, discounts, tax and printed receipts.</p></div>
+<div class="c"><h3>Never run out</h3><p>Stock changes with every sale, with low-stock alerts and reorder suggestions.</p></div>
+<div class="c"><h3>Order from suppliers</h3><p>Purchase orders, then receive the goods and update stock in one step.</p></div>
+<div class="c"><h3>Many stores, one owner</h3><p>Each store's data stays separate, with one login for the owner.</p></div>
+<div class="c"><h3>Know your numbers</h3><p>16 dashboards, a sales forecast, a data assistant and CSV export.</p></div>
+<div class="c"><h3>Safe by design</h3><p>Eight roles, hashed passwords, login lockout and an audit log.</p></div></div>
+<div id="gal" style="display:none"><h3>Screenshots</h3><div class="g" id="galg"></div></div>
+<h3 style="margin-top:18px">Plans (proposed, to be confirmed with pilot shops)</h3>
+<div class="g">
+<div class="c pl"><h3>Pilot</h3><p><b>Free for 2 to 4 weeks</b></p><ul><li>One store</li><li>Guided setup</li><li>We import your products</li></ul></div>
+<div class="c pl" style="border-color:var(--t)"><h3>Starter</h3><p><b>Price agreed after the pilot</b></p><ul><li>One store, up to 3 users</li><li>Checkout, stock, reports</li><li>Email support</li></ul></div>
+<div class="c pl" style="border-color:var(--a)"><h3>Growth</h3><p><b>Price agreed after the pilot</b></p><ul><li>Up to 5 stores, 15 users</li><li>Purchase orders and forecast</li><li>Priority support</li></ul></div></div>
+<h3 style="margin-top:18px">Frequently asked questions</h3>
+<details><summary>Do I need special hardware?</summary><p>No. A phone or a PC is enough. Barcodes can be read with the phone camera or a USB scanner.</p></details>
+<details><summary>What if the internet goes down?</summary><p>Today the system needs internet. An offline mode is on the roadmap.</p></details>
+<details><summary>Can I bring my existing products and customers?</summary><p>Yes. Import them from a CSV file. A bad row cancels the whole import so nothing is half loaded.</p></details>
+<details><summary>Is my data separate from other shops?</summary><p>Yes. Every table carries a store id and composite foreign keys, so the database itself refuses mixed data.</p></details>
+<details><summary>Can every employee see everything?</summary><p>No. There are eight roles, and each person sees only the screens their job needs.</p></details>
+<details><summary>Does it support credit sales (khata) and Urdu?</summary><p>Not yet. These are the first features I plan to build with pilot shops.</p></details>
+<h3 style="margin-top:18px">Request a demo</h3>
+<form onsubmit="return lead(event)"><input id="ln" placeholder="Your name" required maxlength="80"><input id="ls" placeholder="Shop name" maxlength="80"><input id="lc" placeholder="Phone or email" required maxlength="80"><textarea id="lmg" placeholder="What would you like to see?" maxlength="500"></textarea><input id="lw" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" type="submit">Request a demo</button> <span id="lm"></span><p class="mu">Your details are saved only so I can contact you.</p></form></section>
+
+<section id="valid"><h2><span></span>Customer validation</h2><p class="sub" id="vsub"></p><div id="vbar"></div><div id="vbody" style="margin-top:12px"></div></section>
+
+<section id="use"><h2><span></span>Practical applications and innovation</h2>
 <div class="g"><div class="c"><h3>Where it is used</h3><ul><li>Mini-marts and super stores</li><li>Stationery, book and electronics shops</li><li>Pharmacies (with batch and expiry added)</li><li>Distributors and school stores</li></ul></div>
 <div class="c"><h3>What is original</h3><ul><li>Barcode checkout with the phone camera</li><li>Many stores kept apart by composite keys</li><li>AI data assistant that never writes SQL</li><li>Forecast with a 95 percent range</li><li>CSV import that is all or nothing</li></ul></div>
 <div class="c"><h3>Testing and documentation</h3><ul><li>14 manual feature tests, all passed</li><li>SQL integrity checks (no negative stock, totals correct)</li><li>Project report, viva guide, slides and poster</li><li>Built from a phone with an AI assistant, then verified</li></ul></div></div></section>
 
-<section id="rub"><h2><span>9</span>Rubric map</h2><p class="sub">Where each marking criterion is shown on this site.</p>
+<section id="rub"><h2><span></span>Rubric map</h2><p class="sub">Where each marking criterion is shown on this site.</p>
 <div class="tw"><table><tr><th>Criterion</th><th>Marks</th><th>Where</th></tr>
-<tr><td>Course knowledge</td><td>10</td><td>Sections 2 to 7</td></tr><tr><td>Problem and requirements</td><td>5</td><td>Section 1</td></tr>
-<tr><td>Database modelling</td><td>10</td><td>Section 2 (interactive ER)</td></tr><tr><td>Relational design and normalization</td><td>10</td><td>Sections 2 and 3</td></tr>
-<tr><td>Database implementation</td><td>10</td><td>Live status above and Section 2</td></tr><tr><td>SQL implementation</td><td>10</td><td>Section 4</td></tr>
-<tr><td>Transactions, security, reliability</td><td>10</td><td>Sections 5 and 7</td></tr><tr><td>Visualizations and dashboards</td><td>10</td><td>Section 6 and the full application</td></tr>
-<tr><td>Website design and UX</td><td>5</td><td>This site (works on a phone)</td></tr><tr><td>Practical and industrial applications</td><td>5</td><td>Section 8</td></tr>
-<tr><td>Testing and documentation</td><td>5</td><td>Section 8</td></tr><tr><td>Originality and innovation</td><td>5</td><td>Section 8</td></tr>
+<tr><td>Course knowledge</td><td>10</td><td>Every technical panel</td></tr><tr><td>Problem and requirements</td><td>5</td><td>Problem and requirements</td></tr>
+<tr><td>Database modelling</td><td>10</td><td>Interactive ER diagram</td></tr><tr><td>Relational design and normalization</td><td>10</td><td>ER diagram, Normalization simulator</td></tr>
+<tr><td>Database implementation</td><td>10</td><td>Live connection bar, ER diagram, Performance lab</td></tr><tr><td>SQL implementation</td><td>10</td><td>SQL playground, CRUD sandbox</td></tr>
+<tr><td>Transactions, security, reliability</td><td>10</td><td>Transaction lab, Shop simulator, Security attacks</td></tr><tr><td>Visualizations and dashboards</td><td>10</td><td>Dashboards, Shop simulator, full application</td></tr>
+<tr><td>Website design and UX</td><td>5</td><td>This site, which works on a phone</td></tr><tr><td>Practical and industrial applications</td><td>5</td><td>The product, Customer validation, Applications</td></tr>
+<tr><td>Testing and documentation</td><td>5</td><td>Applications and innovation</td></tr><tr><td>Originality and innovation</td><td>5</td><td>Applications and innovation</td></tr>
 <tr><td>Presentation and viva</td><td>5</td><td>Live demo of every panel</td></tr></table></div></section>
 </main>
 <footer>Sales Store · Tayyab Ali · BSM5-25-02 · CASPAM, BZU · PostgreSQL on Neon · Node.js and Express on Vercel</footer>
 
 <script>
-const API='https://sales-store-backend.vercel.app',$=s=>document.querySelector(s);
+  const API='https://sales-store-backend.vercel.app',$=s=>document.querySelector(s);
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),N=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:2});
 async function J(p,o){const r=await fetch(API+p,o),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Error '+r.status);return d}
 const POST=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
@@ -173,10 +213,61 @@ const PR=[['Call a protected API without logging in',async()=>{const r=await fet
 async function bad(sql){try{await J('/api/public/query',POST({sql}))}catch(e){return 'Refused: '+e.message}return 'Not refused (problem!)'}
 async function probe(i){const el=$('#pro');el.innerHTML='<p class="mu">Attacking: '+E(PR[i][0])+'...</p>';try{el.innerHTML='<div class="st"><b>'+E(PR[i][0])+'</b><code>'+E(await PR[i][1]())+'</code><span class="ok">The system defended itself.</span></div>'}catch(e){el.innerHTML='<p class="bad">'+E(e.message)+'</p>'}}
 
+/* CRUD sandbox */
+let SIDV='';try{SIDV=localStorage.getItem('sid')||''}catch(e){}
+if(!/^[a-z0-9]{8,24}$/.test(SIDV)){SIDV=(Math.random().toString(36).slice(2,12)+Date.now().toString(36)).slice(0,24);try{localStorage.setItem('sid',SIDV)}catch(e){}}
+async function cr(act,id){
+  const b={sid:SIDV,action:act};
+  if(act==='create'){b.name=$('#cn').value;b.price=$('#cp').value;b.qty=$('#cq').value}
+  if(act==='update'){b.id=id;b.price=$('#p'+id).value;b.qty=$('#q'+id).value}
+  if(act==='delete')b.id=id;
+  try{
+    const d=await J('/api/public/sandbox',POST(b));$('#cerr').textContent='';if(d.sql)$('#csql').textContent=d.sql;
+    $('#ctab').innerHTML=d.rows.length?'<div class="tw"><table><tr><th>id</th><th>name</th><th>price</th><th>qty</th><th></th></tr>'+d.rows.map(r=>`<tr><td>${r.id}</td><td>${E(r.name)}</td><td><input id="p${r.id}" type="number" step="0.01" value="${E(r.price)}" style="width:90px"></td><td><input id="q${r.id}" type="number" value="${r.qty}" style="width:70px"></td><td><button class="btn" onclick="cr('update',${r.id})">Update</button><button class="btn o" onclick="cr('delete',${r.id})">Delete</button></td></tr>`).join('')+'</table></div>':'<p class="mu">The table is empty. Create a row.</p>';
+    if(act==='create')$('#cn').value='';
+  }catch(e){$('#cerr').textContent='PostgreSQL refused it: '+e.message}
+}
+/* Performance lab */
+async function perf(){
+  const el=$('#perfr');el.textContent='Running EXPLAIN ANALYZE on PostgreSQL...';
+  try{
+    const d=await J('/api/public/perf'),a=d.plain.ms,b=d.indexed.ms,fix=x=>E(x.plan.join('\n').replace(/lab_big_idx_cust/g,'idx_customer_no').replace(/lab_big_plain|lab_big_idx/g,'orders_copy'));
+    const bar=(x,c)=>`<div style="background:#e2e8f0;border-radius:6px"><div style="width:${Math.max(3,Math.min(100,x/Math.max(a,b)*100))}%;background:${c};color:#fff;font-size:12px;padding:2px 6px;border-radius:6px;white-space:nowrap">${x} ms</div></div>`;
+    el.innerHTML='<div class="g"><div class="c"><h3>Without an index</h3>'+bar(a,'#be123c')+'<code>'+fix(d.plain)+'</code></div><div class="c"><h3>With an index</h3>'+bar(b,'#15803d')+'<code>'+fix(d.indexed)+'</code></div></div>'+(a&&b?'<p><b>The index made this query about '+(a/b).toFixed(1)+' times faster.</b> Without it PostgreSQL reads every row; with it, it jumps straight to the matching rows.</p>':'');
+  }catch(e){el.innerHTML='<p class="bad">'+E(e.message)+'</p>'}
+}
+/* Shop simulator */
+let SC,SIMREF=0;
+async function sim(act,n){
+  try{
+    const d=await J('/api/public/sim',POST({sid:SIDV,action:act,n}));if(act==='reset')SIMREF=0;SIMREF+=d.batch_refused;
+    $('#simk').innerHTML=[['Sales completed',N(d.sold),'#1d4ed8'],['Revenue',N(d.revenue),'#0f766e'],['Refused: out of stock',SIMREF,'#be123c']].map(k=>`<div class="c"><p class="mu">${k[0]}</p><h3 style="font-size:26px;color:${k[2]}">${k[1]}</h3></div>`).join('');
+    const st=d.stock||[];if(SC)SC.destroy();
+    SC=new Chart($('#simcv'),{type:'bar',data:{labels:st.map(x=>x.product),datasets:[{label:'In stock',data:st.map(x=>x.qty),backgroundColor:st.map(x=>x.qty===0?'#be123c':x.qty<10?'#f59e0b':'#15803d')}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}});
+    $('#simt').innerHTML=T(['product','price','qty'],st);
+  }catch(e){$('#simt').innerHTML='<p class="bad">'+E(e.message)+'</p>'}
+}
+/* Product page: demo request, screenshots, validation */
+async function lead(ev){
+  ev.preventDefault();const m=$('#lm');m.textContent='Sending...';
+  try{await J('/api/public/lead',POST({name:$('#ln').value,shop:$('#ls').value,contact:$('#lc').value,message:$('#lmg').value,website:$('#lw').value}));m.innerHTML='<span class="ok">Thank you! I will contact you soon.</span>';ev.target.reset()}
+  catch(e){m.innerHTML='<span class="bad">'+E(e.message)+'</span>'}
+  return false;
+}
+function gallery(){['Role dashboards','Checkout with barcodes','Printed receipt','Stock levels','Purchase orders','Data assistant'].forEach((c,i)=>{const im=new Image();im.onload=()=>{$('#gal').style.display='block';$('#galg').insertAdjacentHTML('beforeend','<div class="c"><img src="shots/'+(i+1)+'.png" alt="'+E(c)+'" style="width:100%;border-radius:8px"><p class="mu">'+E(c)+'</p></div>')};im.src='shots/'+(i+1)+'.png'})}
+/* Add each REAL interview here, for example: {who:'Mini-mart owner, Multan',pain:'Stock-outs on fast items',answer:'Will try a 2-week pilot',quote:'...'} */
+const VALIDATION={target:10,interviews:[]};
+function valid(){
+  const v=VALIDATION,n=v.interviews.length;
+  $('#vsub').textContent='From real customer to real problem to measurable value. Interviews completed: '+n+' of '+v.target+'.';
+  $('#vbar').innerHTML='<div style="background:#e2e8f0;border-radius:8px;height:12px"><div style="width:'+Math.min(100,n/v.target*100)+'%;background:#0f766e;height:12px;border-radius:8px"></div></div>';
+  $('#vbody').innerHTML=n?T(['who','pain','answer','quote'],v.interviews):'<div class="g"><div class="c"><h3>What I ask shop owners</h3><ul><li>Walk me through yesterday in your shop</li><li>How do you track stock today?</li><li>When did an item last run out?</li><li>What costs you the most time each week?</li><li>Would you try a two-week pilot?</li></ul></div><div class="c"><h3>What I measure</h3><ul><li>Stock-out days per month</li><li>Money stuck in unsold stock</li><li>Minutes per bill and per stock count</li><li>Returns and billing mistakes</li></ul></div></div>';
+}
+
 $('#ex').innerHTML=EX.map((x,i)=>`<option value="${i}">${E(x[0])}</option>`).join('');$('#q').value=EX[0][1];
 $('#fa').innerHTML=$('#fb').innerHTML=FC.map(c=>`<option>${c}</option>`).join('');$('#fa').value='product';$('#fb').value='category';
 $('#pr').innerHTML=PR.map((p,i)=>`<button class="btn o" onclick="probe(${i})">${E(p[0])}</button>`).join('');
-nstep(0);status();loadER();cats();dash();
+nstep(0);status();loadER();cats();dash();cr('list');sim('state');gallery();valid();
 </script>
 </body>
 </html>
