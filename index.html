@@ -3,17 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sales Store: DBMS Project Lab</title>
+<title>Sales Store: Where Database Intelligence Drives Retail</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{--b:#1d4ed8;--t:#0f766e;--a:#b45309;--v:#6d28d9;--r:#be123c;--g:#15803d;--ink:#0f172a;--mu:#475569;--bg:#f1f5f9;--ln:#cbd5e1}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
 nav{position:sticky;top:0;z-index:9;background:var(--ink);display:flex;gap:4px;overflow-x:auto;padding:8px 12px}
 nav a{color:#e2e8f0;text-decoration:none;font-size:14px;padding:6px 12px;border-radius:16px;white-space:nowrap}nav a:hover{background:#334155}
-.hero{background:var(--ink);color:#fff;padding:36px 20px 28px}
-.hero h1{margin:0 0 8px;font-size:clamp(30px,6vw,52px);line-height:1.1}.hero p{margin:6px 0;color:#cbd5e1;max-width:760px}
+.nb{display:flex;align-items:center;gap:8px;font-weight:700;color:#fff!important}
+.hero{background:#0b1220;color:#fff;padding:26px 18px 28px;position:relative;overflow:hidden}
+.hero:before{content:'';position:absolute;inset:0;background-image:radial-gradient(#1e293b 1px,transparent 1px);background-size:22px 22px;opacity:.7}
+.hero>*{position:relative;max-width:1000px;margin-left:auto;margin-right:auto}
+.badges span{display:inline-block;border:1px solid #334155;color:#94a3b8;border-radius:14px;font-size:12px;padding:3px 10px;margin:0 6px 6px 0}
+.art{width:100%;height:auto;border-radius:20px;border:1px solid #16355f;display:block;margin-bottom:6px}
+.kick{color:#60a5fa;font-weight:700;font-size:13px;letter-spacing:.5px;margin:14px 0 6px;text-transform:uppercase}
+.hero h1{margin:0;font-size:clamp(36px,10vw,64px);line-height:1.05;letter-spacing:-.5px;text-transform:uppercase}
+.hl{font-size:clamp(32px,8.6vw,60px);line-height:1.1;color:#38a1ff;margin:10px 0 12px}.lead{color:#cbd5e1;max-width:680px;margin:6px 0 14px;font-size:17px}
+.live{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:#cbd5e1;margin:10px 0}
+.dot{width:10px;height:10px;border-radius:50%;background:#22c55e;display:inline-block;animation:pu 1.6s infinite}
+@keyframes pu{0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)}100%{box-shadow:0 0 0 12px rgba(34,197,94,0)}}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:#111c33;border:1px solid #243049;border-radius:14px;padding:12px}.stat b{font-size:30px;display:block;color:#fff;line-height:1.1}.stat span{color:#94a3b8;font-size:13px}
+.con{background:#0f172a;border:1px solid #243049;border-radius:16px;padding:12px;margin-top:14px}.con h3{margin:0 0 6px;font-size:14px;color:#94a3b8;font-weight:600}
+.con code{white-space:pre-wrap;background:#020617;min-height:70px}.con table{color:#e2e8f0}.con th{background:#1e293b;color:#e2e8f0}.con td{border-color:#243049}
+.chip{background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:16px;padding:4px 11px;margin:2px;font:inherit;font-size:12px;cursor:pointer}.chip.on{background:#14b8a6;color:#04201c;border-color:#14b8a6}
+.jump{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.jump a{display:block;background:#111c33;border:1px solid #243049;border-radius:14px;padding:12px;color:#fff;text-decoration:none}.jump a b{display:block;font-size:15px}.jump a span{font-size:12px;color:#94a3b8}.jump a:hover{border-color:#14b8a6}
 .bar{display:flex;height:8px;margin-top:22px;border-radius:4px;overflow:hidden}.bar i{flex:1}
-#live{margin-top:16px;background:#1e293b;border-radius:12px;padding:12px 14px;font-size:14px;color:#e2e8f0}
 main{max-width:1000px;margin:0 auto;padding:0 14px 40px;counter-reset:s}h2 span::before{counter-increment:s;content:counter(s)}
 section{background:#fff;border:1px solid var(--ln);border-radius:20px;padding:20px;margin-top:18px}
 h2{margin:0 0 4px;font-size:26px}h2 span{display:inline-block;background:var(--b);color:#fff;border-radius:12px;font-size:13px;padding:2px 10px;vertical-align:middle;margin-right:8px}
@@ -36,19 +52,26 @@ footer{text-align:center;color:var(--mu);font-size:13px;padding:10px 14px 30px}
 </style>
 </head>
 <body>
-<nav><a href="#home">Home</a><a href="#problem">Problem</a><a href="#er">ER diagram</a><a href="#norm">Normalization</a><a href="#sql">SQL</a><a href="#crud">CRUD</a><a href="#tx">Transactions</a><a href="#perf">Performance</a><a href="#dash">Dashboards</a><a href="#sim">Shop simulator</a><a href="#sec">Security</a><a href="#product">Product</a><a href="#valid">Validation</a><a href="#use">Applications</a><a href="#rub">Rubric</a></nav>
+  <nav><a class="nb" href="#home"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="4" width="22" height="4" rx="2" fill="#14b8a6"/><rect x="3" y="12" width="22" height="4" rx="2" fill="#f59e0b"/><rect x="3" y="20" width="22" height="4" rx="2" fill="#a78bfa"/></svg> SALES STORE</a><a href="#problem">Problem</a><a href="#er">ER diagram</a><a href="#norm">Normalization</a><a href="#sql">SQL</a><a href="#crud">CRUD</a><a href="#tx">Transactions</a><a href="#perf">Performance</a><a href="#dash">Dashboards</a><a href="#sim">Shop simulator</a><a href="#sec">Security</a><a href="#product">Product</a><a href="#valid">Validation</a><a href="#use">Applications</a><a href="#rub">Rubric</a></nav>
 <div class="hero" id="home">
-<p style="color:#93c5fd;letter-spacing:3px;font-size:13px;margin:0">COMP 351 · DATABASE MANAGEMENT SYSTEMS · CASPAM WEBSITE COMPETITION</p>
-<h1>Sales Store: DBMS Project Lab</h1>
-<p>A multi-store inventory, sales and analytics platform on PostgreSQL. Every panel below talks to the live database: explore the schema, run SQL, test normalization and transactions, and see the dashboards.</p>
-<p>Tayyab Ali · BSM5-25-02 · CASPAM, BZU · Instructor: Dr. Imran Javaid</p>
-<a class="btn" href="https://sales-store-frontend.vercel.app/">Open the full application</a><a class="btn o" href="https://tayyabnazir.netlify.app/">My portfolio</a>
-<div id="live">Connecting to PostgreSQL...</div><button class="btn s" style="margin-top:8px" onclick="status()">Check the live connection again</button>
+<svg class="art" viewBox="0 0 600 250" role="img" aria-label="Retail analytics dashboards with a shopping cart and a price tag"><defs><filter id="gl"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="600" height="250" fill="#06101f"/><path d="M0 60H600M0 120H600M0 180H600M100 0V250M200 0V250M300 0V250M400 0V250M500 0V250" stroke="#0e2a4d" stroke-width="1"/><g filter="url(#gl)" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(70 16)"><path d="M0 0h26l8 34h50l8-26H14"/><circle cx="42" cy="48" r="5"/><circle cx="76" cy="48" r="5"/></g><g transform="translate(276 12) rotate(-18)"><rect width="50" height="62" rx="12"/><circle cx="25" cy="13" r="4"/><text x="25" y="48" fill="#38bdf8" stroke="none" font-size="28" font-weight="700" text-anchor="middle">$</text></g><g transform="translate(450 22) scale(.8)"><path d="M0 0h26l8 34h50l8-26H14"/><circle cx="42" cy="48" r="5"/><circle cx="76" cy="48" r="5"/></g><rect x="20" y="102" width="170" height="124" rx="8"/><rect x="215" y="102" width="170" height="124" rx="8"/><rect x="410" y="102" width="170" height="124" rx="8"/><path d="M34 190L62 168L88 178L116 148L142 158L176 124"/><path d="M229 186L257 172L285 180L313 154L341 146L369 130"/><path d="M424 192L452 176L480 164L508 150L536 138L564 120"/><path d="M40 216V204M56 216V198M72 216V206M88 216V194M104 216V200M120 216V190M140 216V198M160 216V186M235 216V206M251 216V196M267 216V204M283 216V192M299 216V200M315 216V188M331 216V198M347 216V184M430 216V204M446 216V196M462 216V206M478 216V192M494 216V200M510 216V190M526 216V198M542 216V186"/></g></svg>
+<p class="kick">COMP 351 · Database Management Systems</p>
+<h1>Sales Store</h1>
+<h2 class="hl">Where Database Intelligence Drives Retail.</h2>
+<p class="lead">A real-world multi-store inventory, sales, and analytics platform powered by PostgreSQL. Explore how database design, SQL, transactions, and business intelligence transform retail operations.</p>
+<p><a class="btn" href="#er">Explore Database Concepts</a><a class="btn o" style="background:transparent;color:#e2e8f0;border-color:#475569" href="https://sales-store-frontend.vercel.app/">Open Live Demo</a></p>
+<div class="badges"><span>CASPAM, BZU</span><span>Website competition</span><span>PostgreSQL</span><span>Node.js</span></div>
+<div class="live"><i class="dot" id="dot"></i><b>Live</b> <span id="hv">Connecting...</span> <span>· server time <b id="clk">--</b></span> <button class="chip" onclick="status()">Refresh</button></div>
+<div class="stats"><div class="stat"><b id="s1">0</b><span>tables</span></div><div class="stat"><b id="s2">0</b><span>order lines</span></div><div class="stat"><b id="s3">0</b><span>customers</span></div><div class="stat"><b id="s4">0</b><span>stores</span></div></div>
+<div class="con"><h3>Try it now: tap a question, then run it on the live database</h3><div id="hch"></div><code id="cq"></code><button class="btn" onclick="hrun()">Run on PostgreSQL</button><div id="cres"></div></div>
+<div class="jump"><a href="#er"><b>Explore the schema</b><span>Tap tables in a live ER diagram</span></a><a href="#sql"><b>Run any SQL</b><span>Joins, subqueries, windows</span></a><a href="#tx"><b>Break the rules</b><span>COMMIT, ROLLBACK, CHECK</span></a><a href="#sim"><b>Watch a shop day</b><span>Triggers keep stock right</span></a></div>
+<p style="margin-top:16px"><a class="btn o" style="background:transparent;color:#e2e8f0;border-color:#475569" href="https://tayyabnazir.netlify.app/">My portfolio</a></p>
+<p class="mu" style="color:#94a3b8">A project by Tayyab Ali · BSM5-25-02 · Instructor: Dr. Imran Javaid</p>
 <div class="bar"><i style="background:#1d4ed8"></i><i style="background:#0f766e"></i><i style="background:#f59e0b"></i><i style="background:#6d28d9"></i><i style="background:#be123c"></i><i style="background:#15803d"></i></div>
 </div>
 <main>
 
-  <section id="problem"><h2><span></span>The problem and the requirements</h2><p class="sub">A shop records every sale but cannot see what sells, who buys, what is lost or when stock ends.</p>
+<section id="problem"><h2><span></span>The problem and the requirements</h2><p class="sub">A shop records every sale but cannot see what sells, who buys, what is lost or when stock ends.</p>
 <div class="g">
 <div class="c"><h3>Customer</h3><p>Retail stores and super stores. Inside each store: 8 roles (platform admin, store admin, manager, inventory, logistics, marketing, finance, senior management).</p></div>
 <div class="c"><h3>Functional requirements</h3><ul><li>Role-based dashboards (16)</li><li>Multi-item checkout, barcodes, tax, receipts</li><li>Automatic stock control and purchase orders</li><li>CSV import, many stores, audit trail</li></ul></div>
@@ -142,7 +165,26 @@ const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
 async function J(p,o){const r=await fetch(API+p,o),d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Error '+r.status);return d}
 const POST=b=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 const T=(cols,rows)=>'<div class="tw"><table><tr>'+cols.map(c=>'<th>'+E(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+E(r[c])+'</td>').join('')+'</tr>').join('')+'</table></div>';
-async function status(){const el=$('#live');el.textContent='Connecting to PostgreSQL...';try{const d=await J('/api/public/status');el.innerHTML='<b class="ok" style="color:#4ade80">Connected.</b> '+E(d.version.split(' on ')[0])+' · '+d.tables+' tables · '+N(d.orders)+' order lines · '+N(d.customers)+' customers · '+d.stores+' stores · server time '+new Date(d.server_time).toLocaleTimeString()}catch(e){el.textContent='Could not connect: '+e.message}}
+let SRV=0,CLK;
+function cnt(id,to){const el=$('#'+id),t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900);el.textContent=N(Math.round(to*k));if(k<1)requestAnimationFrame(f)})(t0)}
+async function status(){
+  $('#hv').textContent='Connecting to PostgreSQL...';$('#dot').style.background='#f59e0b';
+  try{
+    const d=await J('/api/public/status');
+    $('#hv').textContent=d.version.split(' on ')[0].replace(/ \(.*\)/,'');$('#dot').style.background='#22c55e';
+    cnt('s1',+d.tables);cnt('s2',+d.orders);cnt('s3',+d.customers);cnt('s4',+d.stores);
+    SRV=new Date(d.server_time).getTime();clearInterval(CLK);$('#clk').textContent=new Date(SRV).toLocaleTimeString();
+    CLK=setInterval(()=>{SRV+=1000;$('#clk').textContent=new Date(SRV).toLocaleTimeString()},1000);
+  }catch(e){$('#hv').textContent='Could not connect: '+e.message;$('#dot').style.background='#ef4444'}
+}
+const HQ=[['Top products',"SELECT p.product_name, sum(o.quantity) AS units FROM orders o JOIN products p USING (product_id) WHERE o.status = 'delivered' GROUP BY 1 ORDER BY 2 DESC LIMIT 5"],
+['Revenue by category',"SELECT c.category_name, sum(o.total_price) AS revenue FROM orders o JOIN products p USING (product_id) JOIN categories c USING (category_id) WHERE o.status = 'delivered' GROUP BY 1 ORDER BY 2 DESC"],
+['Busiest hours',"SELECT extract(hour FROM purchase_time)::int AS hour, count(*) AS orders FROM orders GROUP BY 1 ORDER BY 2 DESC LIMIT 5"],
+['Low stock',"SELECT p.product_name, i.stock_qty, i.reorder_level FROM inventory i JOIN products p USING (product_id) WHERE i.stock_qty <= i.reorder_level ORDER BY i.stock_qty LIMIT 5"]];
+let HI=0,TY;
+function hchips(){$('#hch').innerHTML=HQ.map((q,i)=>`<button class="chip${i===HI?' on':''}" onclick="typeQ(${i})">${E(q[0])}</button>`).join('')}
+function typeQ(i){HI=i;hchips();clearInterval(TY);const t=HQ[i][1],el=$('#cq');let k=0;el.textContent='';$('#cres').innerHTML='';TY=setInterval(()=>{k+=4;el.textContent=t.slice(0,k);if(k>=t.length)clearInterval(TY)},16)}
+async function hrun(){clearInterval(TY);$('#cq').textContent=HQ[HI][1];const el=$('#cres');el.textContent='Running on PostgreSQL...';try{const d=await J('/api/public/query',POST({sql:HQ[HI][1]}));el.innerHTML='<p class="mu" style="color:#94a3b8">'+d.rows.length+' rows from the live database</p>'+T(d.columns,d.rows.slice(0,6))}catch(e){el.innerHTML='<p class="bad">'+E(e.message)+'</p>'}}
 
 /* ER diagram */
 const GC={stores:'#be123c',audit_log:'#be123c',users:'#6d28d9',roles:'#6d28d9',role_dashboards:'#6d28d9',categories:'#0f766e',products:'#0f766e',customers:'#1d4ed8',sales:'#1d4ed8',orders:'#1d4ed8'};
@@ -267,7 +309,7 @@ function valid(){
 $('#ex').innerHTML=EX.map((x,i)=>`<option value="${i}">${E(x[0])}</option>`).join('');$('#q').value=EX[0][1];
 $('#fa').innerHTML=$('#fb').innerHTML=FC.map(c=>`<option>${c}</option>`).join('');$('#fa').value='product';$('#fb').value='category';
 $('#pr').innerHTML=PR.map((p,i)=>`<button class="btn o" onclick="probe(${i})">${E(p[0])}</button>`).join('');
-nstep(0);status();loadER();cats();dash();cr('list');sim('state');gallery();valid();
+nstep(0);status();typeQ(0);setTimeout(hrun,1500);loadER();cats();dash();cr('list');sim('state');gallery();valid();
 </script>
 </body>
 </html>
